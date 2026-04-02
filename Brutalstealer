@@ -1,0 +1,274 @@
+-- =======================================================
+-- KEY SYSTEM LUCK HUB
+-- =======================================================
+
+local ScreenGuiKey = Instance.new("ScreenGui")
+local MainFrameKey = Instance.new("Frame")
+local TitleKey = Instance.new("TextLabel")
+local KeyInput = Instance.new("TextBox")
+local ConfirmBtn = Instance.new("TextButton")
+local GetKeyBtn = Instance.new("TextButton")
+
+ScreenGuiKey.Name = "LuckHubLogin"
+ScreenGuiKey.Parent = game:GetService("CoreGui")
+ScreenGuiKey.ResetOnSpawn = false
+
+-- Janela Principal do Login
+MainFrameKey.Name = "MainFrameKey"
+MainFrameKey.Parent = ScreenGuiKey
+MainFrameKey.BackgroundColor3 = Color3.fromRGB(0, 0, 0) -- TELA PRETA
+MainFrameKey.BorderSizePixel = 0
+MainFrameKey.Position = UDim2.new(0.5, -125, 0.5, -90)
+MainFrameKey.Size = UDim2.new(0, 250, 0, 180)
+Instance.new("UICorner", MainFrameKey).CornerRadius = UDim.new(0, 8)
+
+-- Título
+TitleKey.Parent = MainFrameKey
+TitleKey.BackgroundTransparency = 1
+TitleKey.Size = UDim2.new(1, 0, 0, 40)
+TitleKey.Font = Enum.Font.GothamBold
+TitleKey.Text = "KEY SYSTEM LUCK HUB"
+TitleKey.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleKey.TextSize = 16
+
+-- TextBox
+KeyInput.Parent = MainFrameKey
+KeyInput.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+KeyInput.Position = UDim2.new(0.1, 0, 0.3, 0)
+KeyInput.Size = UDim2.new(0.8, 0, 0, 35)
+KeyInput.Font = Enum.Font.Gotham
+KeyInput.PlaceholderText = "Insira a Key..."
+KeyInput.Text = ""
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.TextSize = 14
+Instance.new("UICorner", KeyInput).CornerRadius = UDim.new(0, 5)
+
+-- Botão Confirmar
+ConfirmBtn.Parent = MainFrameKey
+ConfirmBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ConfirmBtn.Position = UDim2.new(0.1, 0, 0.55, 0)
+ConfirmBtn.Size = UDim2.new(0.8, 0, 0, 35)
+ConfirmBtn.Font = Enum.Font.GothamBold
+ConfirmBtn.Text = "CONFIRMAR"
+ConfirmBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ConfirmBtn.TextSize = 14
+Instance.new("UICorner", ConfirmBtn).CornerRadius = UDim.new(0, 5)
+
+-- Botão Get Key
+GetKeyBtn.Parent = MainFrameKey
+GetKeyBtn.BackgroundTransparency = 1
+GetKeyBtn.Position = UDim2.new(0.1, 0, 0.8, 0)
+GetKeyBtn.Size = UDim2.new(0.8, 0, 0, 25)
+GetKeyBtn.Font = Enum.Font.Gotham
+GetKeyBtn.Text = "GET KEY"
+GetKeyBtn.TextColor3 = Color3.fromRGB(100, 150, 255)
+GetKeyBtn.TextSize = 13
+
+-- =======================================================
+-- FUNÇÃO DO SCRIPT PRINCIPAL (LUCK HUB)
+-- =======================================================
+
+local function LoadLuckHub()
+    -- Serviços necessários
+    local TweenService = game:GetService("TweenService")
+    local Players = game:GetService("Players")
+    local UserInputService = game:GetService("UserInputService")
+    local CoreGui = game:GetService("CoreGui")
+    local RunService = game:GetService("RunService")
+    local player = Players.LocalPlayer
+
+    -- FUNÇÃO ANTI-LAG
+    task.spawn(function()
+        local Lighting = game:GetService("Lighting")
+        Lighting.GlobalShadows = false
+        for _, v in pairs(game:GetDescendants()) do
+            if v:IsA("Part") or v:IsA("MeshPart") or v:IsA("UnionOperation") then
+                v.Material = Enum.Material.SmoothPlastic
+                v.Reflectance = 0
+            elseif v:IsA("Decal") or v:IsA("Texture") then
+                v:Destroy()
+            end
+        end
+    end)
+
+    if CoreGui:FindFirstChild("LuckHubGui") then CoreGui.LuckHubGui:Destroy() end
+
+    local savedPosition = nil
+    local autoProximityEnabled = false
+    local infiniteJumpEnabled = false
+    local xrayEnabled = false
+    local minimized = false
+    local originalTransparencies = {}
+
+    local ScreenGui = Instance.new("ScreenGui")
+    ScreenGui.Name = "LuckHubGui"
+    ScreenGui.Parent = CoreGui
+    ScreenGui.ResetOnSpawn = false
+
+    local MainFrame = Instance.new("Frame")
+    MainFrame.Parent = ScreenGui
+    MainFrame.BackgroundColor3 = Color3.fromRGB(20,20,20)
+    MainFrame.Position = UDim2.new(0.5,-210,0.5,-125)
+    MainFrame.Size = UDim2.new(0,420,0,250)
+    MainFrame.BorderSizePixel = 0
+    MainFrame.ClipsDescendants = true
+    Instance.new("UICorner",MainFrame).CornerRadius = UDim.new(0,10)
+
+    -- Arrastar Interface
+    local function MakeDraggable(gui)
+        local dragging, dragInput, dragStart, startPos
+        gui.InputBegan:Connect(function(input)
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true; dragStart = input.Position; startPos = gui.Position
+                input.Changed:Connect(function() if input.UserInputState == Enum.UserInputState.End then dragging = false end end)
+            end
+        end)
+        gui.InputChanged:Connect(function(input) if input.UserInputType == Enum.UserInputType.MousePointer or input.UserInputType == Enum.UserInputType.Touch then dragInput = input end end)
+        UserInputService.InputChanged:Connect(function(input)
+            if input == dragInput and dragging then
+                local delta = input.Position - dragStart
+                gui.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+            end
+        end)
+    end
+    MakeDraggable(MainFrame)
+
+    local TopBar = Instance.new("Frame", MainFrame)
+    TopBar.BackgroundColor3 = Color3.fromRGB(30,30,30); TopBar.Size = UDim2.new(1,0,0,35); TopBar.BorderSizePixel = 0
+    Instance.new("UICorner",TopBar).CornerRadius = UDim.new(0,10)
+
+    local Title = Instance.new("TextLabel", TopBar)
+    Title.BackgroundTransparency = 1; Title.Position = UDim2.new(0,10,0,0); Title.Size = UDim2.new(0.7,0,1,0)
+    Title.Font = Enum.Font.GothamBold; Title.Text = "luck hub admin"; Title.TextColor3 = Color3.fromRGB(255,255,255); Title.TextSize = 16; Title.TextXAlignment = "Left"
+
+    local ToggleBtn = Instance.new("TextButton", TopBar)
+    ToggleBtn.BackgroundTransparency = 1; ToggleBtn.Position = UDim2.new(1,-35,0,0); ToggleBtn.Size = UDim2.new(0,35,1,0)
+    ToggleBtn.Font = "GothamBold"; ToggleBtn.Text = "▼"; ToggleBtn.TextColor3 = Color3.new(1,1,1); ToggleBtn.TextSize = 16
+    ToggleBtn.MouseButton1Click:Connect(function()
+        minimized = not minimized
+        MainFrame:TweenSize(minimized and UDim2.new(0, 420, 0, 35) or UDim2.new(0, 420, 0, 250), "Out", "Quad", 0.3, true)
+        ToggleBtn.Text = minimized and "▲" or "▼"
+    end)
+
+    local ScrollFrame1 = Instance.new("ScrollingFrame", MainFrame)
+    ScrollFrame1.Position = UDim2.new(0,0,0,35); ScrollFrame1.Size = UDim2.new(0.5,0,1,-35); ScrollFrame1.BackgroundTransparency = 1; ScrollFrame1.ScrollBarThickness = 2; ScrollFrame1.CanvasSize = UDim2.new(0,0,0,550)
+
+    local ScrollFrame2 = Instance.new("ScrollingFrame", MainFrame)
+    ScrollFrame2.Position = UDim2.new(0.5,0,0,35); ScrollFrame2.Size = UDim2.new(0.5,0,1,-35); ScrollFrame2.BackgroundColor3 = Color3.fromRGB(25,25,25); ScrollFrame2.ScrollBarThickness = 4; ScrollFrame2.CanvasSize = UDim2.new(0,0,0,650)
+
+    local function ApplyLayout(p)
+        Instance.new("UIListLayout", p).Padding = UDim.new(0,8)
+        p.UIListLayout.HorizontalAlignment = "Center"
+        Instance.new("UIPadding", p).PaddingTop = UDim.new(0,10)
+    end
+    ApplyLayout(ScrollFrame1); ApplyLayout(ScrollFrame2)
+
+    local function CreateButton(parent, text)
+        local btn = Instance.new("TextButton", parent)
+        btn.BackgroundColor3 = Color3.fromRGB(45,45,45); btn.Size = UDim2.new(0.9,0,0,35); btn.Font = "GothamSemibold"; btn.Text = text; btn.TextColor3 = Color3.new(1,1,1); btn.TextSize = 12
+        Instance.new("UICorner",btn).CornerRadius = UDim.new(0,6)
+        return btn
+    end
+
+    -- Botões (Aba 1)
+    local btnSalvar = CreateButton(ScrollFrame1, "salvar posição")
+    local btnTp = CreateButton(ScrollFrame1, "tp")
+    local btnTp10 = CreateButton(ScrollFrame1, "tp 10")
+    local btnTpTeped = CreateButton(ScrollFrame1, "tp teped")
+    local btnTpCima = CreateButton(ScrollFrame1, "tp pra cima")
+    local btnTpBaixo = CreateButton(ScrollFrame1, "tp pra baixo")
+    local btnAutoProx = CreateButton(ScrollFrame1, "auto proximity: OFF")
+    local btnInfJump = CreateButton(ScrollFrame1, "infinite jump: OFF")
+    local btnXray = CreateButton(ScrollFrame1, "x-ray: OFF")
+
+    -- Botões (Aba 2)
+    local SpeedInput = Instance.new("TextBox", ScrollFrame2)
+    SpeedInput.Size = UDim2.new(0.9,0,0,35); SpeedInput.PlaceholderText = "Velocidade (1-750)"; SpeedInput.BackgroundColor3 = Color3.fromRGB(35,35,35); SpeedInput.TextColor3 = Color3.new(1,1,1); Instance.new("UICorner", SpeedInput)
+    local btnAtivarSpeed = CreateButton(ScrollFrame2, "ativar speed")
+    local btnAlto = CreateButton(ScrollFrame2, "deixar corpo alto")
+    local btnTpStealNew = CreateButton(ScrollFrame2, "tp to steal (fast)")
+    local btnAddClone = CreateButton(ScrollFrame2, "add clone")
+    local btnTpClone = CreateButton(ScrollFrame2, "tp to clone")
+    local btnFreeze = CreateButton(ScrollFrame2, "congelar time")
+
+    -- Lógica
+    local function getHRP() return player.Character and player.Character:FindFirstChild("HumanoidRootPart") end
+
+    btnSalvar.MouseButton1Click:Connect(function()
+        if getHRP() then savedPosition = getHRP().CFrame; btnSalvar.Text = "posição salva!"; task.wait(1); btnSalvar.Text = "salvar posição" end
+    end)
+    btnTp.MouseButton1Click:Connect(function() if savedPosition and getHRP() then getHRP().CFrame = savedPosition end end)
+    btnTpTeped.MouseButton1Click:Connect(function() if savedPosition and getHRP() then getHRP().CFrame = savedPosition end end)
+    btnTp10.MouseButton1Click:Connect(function() if getHRP() then getHRP().CFrame = getHRP().CFrame * CFrame.new(0,0,-10) end end)
+    btnTpCima.MouseButton1Click:Connect(function() if getHRP() then getHRP().CFrame = getHRP().CFrame + Vector3.new(0,20,0) end end)
+    btnTpBaixo.MouseButton1Click:Connect(function() if getHRP() then getHRP().CFrame = getHRP().CFrame + Vector3.new(0,-15,0) end end)
+    
+    btnAutoProx.MouseButton1Click:Connect(function() autoProximityEnabled = not autoProximityEnabled; btnAutoProx.Text = "auto proximity: "..(autoProximityEnabled and "ON" or "OFF") end)
+    btnInfJump.MouseButton1Click:Connect(function() infiniteJumpEnabled = not infiniteJumpEnabled; btnInfJump.Text = "infinite jump: "..(infiniteJumpEnabled and "ON" or "OFF") end)
+
+    btnXray.MouseButton1Click:Connect(function()
+        xrayEnabled = not xrayEnabled; btnXray.Text = "x-ray: "..(xrayEnabled and "ON" or "OFF")
+        if xrayEnabled then
+            for _, v in pairs(workspace:GetDescendants()) do if v:IsA("BasePart") and not v:IsDescendantOf(player.Character) then originalTransparencies[v] = v.Transparency; v.Transparency = 0.5 end end
+        else
+            for part, trans in pairs(originalTransparencies) do if part.Parent then part.Transparency = trans end end
+            originalTransparencies = {}
+        end
+    end)
+
+    btnAtivarSpeed.MouseButton1Click:Connect(function() local v = tonumber(SpeedInput.Text); if v and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid.WalkSpeed = v end end)
+    
+    local altoAtivo = false
+    btnAlto.MouseButton1Click:Connect(function()
+        altoAtivo = not altoAtivo; btnAlto.Text = altoAtivo and "corpo alto: ON" or "deixar corpo alto"
+        if getHRP() then getHRP().Size = altoAtivo and Vector3.new(0.2,0.2,0.2) or Vector3.new(2,2,1); player.Character.Humanoid.HipHeight = altoAtivo and 30 or 0 end
+    end)
+
+    btnTpStealNew.MouseButton1Click:Connect(function() local old = getHRP().CFrame; getHRP().CFrame = CFrame.new(0,50,0); task.wait(0.5); getHRP().CFrame = old end)
+
+    local myClone = nil
+    btnAddClone.MouseButton1Click:Connect(function()
+        if myClone then myClone:Destroy() end
+        player.Character.Archivable = true; myClone = player.Character:Clone(); myClone.Parent = workspace; myClone:MoveTo(getHRP().Position + Vector3.new(5,0,0))
+    end)
+    btnTpClone.MouseButton1Click:Connect(function() if myClone then getHRP().CFrame = myClone.HumanoidRootPart.CFrame end end)
+
+    local frozen = false
+    btnFreeze.MouseButton1Click:Connect(function()
+        frozen = not frozen; btnFreeze.Text = frozen and "time: OFF" or "congelar time"
+        for _,v in pairs(workspace:GetDescendants()) do if v:IsA("BasePart") and not v:IsDescendantOf(player.Character) then v.Anchored = frozen end end
+    end)
+
+    RunService.Stepped:Connect(function() if autoProximityEnabled then for _,obj in ipairs(game:GetDescendants()) do if obj:IsA("ProximityPrompt") then obj.HoldDuration = 0 end end end end)
+    UserInputService.JumpRequest:Connect(function() if infiniteJumpEnabled and player.Character:FindFirstChild("Humanoid") then player.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping) end end)
+
+    print("Luck Hub Completo Carregado!")
+end
+
+-- =======================================================
+-- LÓGICA DO LOGIN
+-- =======================================================
+
+ConfirmBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == "LUCK123" then
+        ScreenGuiKey:Destroy() -- Fecha o login
+        LoadLuckHub() -- Abre o script principal
+    else
+        KeyInput.Text = ""
+        KeyInput.PlaceholderText = "EXIGE MAIÚSCULO / ERRO"
+        KeyInput.PlaceholderColor3 = Color3.fromRGB(255, 50, 50)
+    end
+end)
+
+GetKeyBtn.MouseButton1Click:Connect(function()
+    local link = "https://link-hub.net/4751120/uWlpHijqQNEG"
+    if setclipboard then
+        setclipboard(link)
+        GetKeyBtn.Text = "LINK COPIADO!"
+        wait(2)
+        GetKeyBtn.Text = "GET KEY"
+    else
+        GetKeyBtn.Text = "ERRO AO COPIAR"
+    end
+end)
+
